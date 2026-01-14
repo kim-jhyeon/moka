@@ -247,16 +247,6 @@ impl<K, V> ValueEntry<K, V> {
         self.nodes.lock().write_order_q_node.take()
     }
 
-    /// Returns the timer node and its expected expiry generation for validation.
-    pub(crate) fn timer_node_with_expiry_gen(&self) -> (Option<DeqNodeTimer<K>>, u32) {
-        self.nodes.lock().timer_node_with_expiry_gen()
-    }
-
-    pub(crate) fn set_timer_node(&self, node: Option<DeqNodeTimer<K>>) {
-        let expiry_gen = self.info.expiry_gen();
-        self.nodes.lock().set_timer_node(node, expiry_gen);
-    }
-
     /// Takes the timer node and returns it along with its stored expiry generation.
     pub(crate) fn take_timer_node(&self) -> (Option<DeqNodeTimer<K>>, u32) {
         let mut nodes = self.nodes.lock();

@@ -1890,7 +1890,8 @@ where
         }
 
         // Get timer_node with its expiry generation to detect stale pointers.
-        let (timer_node, expected_expiry_gen) = entry.timer_node_with_expiry_gen();
+        let mut nodes = entry.deq_nodes().lock();
+        let (timer_node, expected_expiry_gen) = nodes.timer_node_with_expiry_gen();
         let current_expiry_gen = entry.entry_info().expiry_gen();
 
         // Update the timer wheel.
@@ -1906,7 +1907,7 @@ where
                     MiniArc::clone(entry.deq_nodes()),
                     current_expiry_gen,
                 );
-                entry.set_timer_node(timer);
+                nodes.set_timer_node(timer, current_expiry_gen);
             }
             // Reschedule the cache entry in the timer wheel; the cache entry has an
             // expiration time and already registered to the timer wheel.
@@ -1917,7 +1918,7 @@ where
                         // The timer node was removed from the timer wheel because the
                         // expiration time has been unset by other thread after we
                         // checked.
-                        entry.set_timer_node(None);
+                        nodes.set_timer_node(None, 0);
                         drop(removed_tn);
                     }
                     Some(ReschedulingResult::Rescheduled) => {
@@ -1926,14 +1927,14 @@ where
                     None => {
                         // The timer node was invalid (stale - expiry gen mismatch).
                         // Clear the timer_node to prevent further issues.
-                        entry.set_timer_node(None);
+                        nodes.set_timer_node(None, 0);
                     }
                 }
             }
             // Unregister the cache entry from the timer wheel; the cache entry has
             // no expiration time but registered to the timer wheel.
             (false, Some(tn)) => {
-                entry.set_timer_node(None);
+                nodes.set_timer_node(None, 0);
                 // Returns false if the node was stale, but we've already
                 // cleared timer_node above, so we can ignore the return value.
                 let _ = timer_wheel.deschedule(tn, expected_expiry_gen);
