@@ -82,10 +82,12 @@ log = { version = "0.4", optional = true }
 actix-rt = "2.8"
 ahash = "0.8.3"
 anyhow = "1.0.19"
+criterion = { version = "0.5", features = ["html_reports", "async_tokio"] }
 env_logger = "0.10.0"
 getrandom = "0.2"
 once_cell = "1.7"
-rand = "0.8.5"
+rand = { version = "0.8.5", features = ["small_rng"] }
+rand_distr = "0.4"
 reqwest = { version = "0.12", default-features = false, features = [
     "rustls-tls",
 ] }
@@ -190,3 +192,30 @@ required-features = ["future"]
 [[example]]
 name = "try_append_value_sync"
 required-features = ["sync"]
+
+# Benchmarks
+
+[[bench]]
+name = "cache_get_put"
+harness = false
+required-features = ["sync", "future"]
+
+[[bench]]
+name = "cache_compute"
+harness = false
+required-features = ["sync", "future"]
+
+[[bench]]
+name = "cache_eviction"
+harness = false
+required-features = ["sync", "future"]
+
+[[bench]]
+name = "cache_put_remove"
+harness = false
+required-features = ["sync"]
+
+[[bench]]
+name = "cache_builder"
+harness = false
+required-features = ["sync", "future"]
